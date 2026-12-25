@@ -58,7 +58,7 @@ let onKey=null,closer=null;
 function modal(t,html,o={}){close();keys.clear();$('#mt').textContent=t;$('#mb').innerHTML=html;$('#modal').hidden=false;onKey=o.key||null;closer=o.close||null;$('#mx').focus({preventScroll:true})}
 function close(){if($('#modal').hidden)return;$('#modal').hidden=true;onKey=null;const c=closer;closer=null;if(c)c();$('#mb').innerHTML='';document.activeElement&&document.activeElement.blur()}
 function fit(im,maxH=.62){const k=Math.max(1,Math.floor(Math.min((Math.min(innerWidth,900)-80)/im.width,innerHeight*maxH/im.height)));im.style.width=im.width*k+'px';im.style.height=im.height*k+'px';im.className='pic';return im}
-function look(t,im,dark){sfx.pick();const w=im.width+24,h=im.height+20,m=cv(w,h),c=cx(m);R(c,dark?(set.bright>=92?'#b5b5b2':'#050506'):'#8b8b88',0,0,w,h);put(c,im,12,10);modal(t,'');$('#mb').append(fit(m));if(dark&&set.bright<92)$('#mb').insertAdjacentHTML('beforeend','<p>너무 어두워서 보이지 않는다.</p>')}
+function look(t,im,dark){sfx.pick();const w=im.width+24,h=im.height+20,m=cv(w,h),c=cx(m);R(c,dark?(set.bright>=92?'#b5b5b2':'#050506'):'#8b8b88',0,0,w,h);put(c,im,12,10);modal(t,'');$('#mb').append(fit(m));}
 function showFloor(f){sfx.pick();const im=f.t?txt(f.t,'#141417',f.k,1):ART[f.art](),p=f.raw?0:12,m=cv(im.width+p*2,im.height+p*2),c=cx(m);R(c,'#cdcdc7',0,0,m.width,m.height);put(c,im,p,p);modal(f.n||'바닥','');$('#mb').append(fit(m))}
 function keypad(){
   sfx.pick();const n=S.room;let v='';
@@ -69,15 +69,14 @@ function keypad(){
 }
 const ACT={
   note(){let back=0;const d=()=>{sfx.pick();$('.note').textContent=back?'4190':'탈출 해';$('.note').classList.toggle('back',!!back)};modal('쪽지','<div class="note"></div><button id="flip">뒤집기</button>');d();$('#flip').onclick=()=>{back^=1;d()}},
-  radio(){const a=new Audio('recording.wav');a.volume=set.vol/100*.5;modal('라디오','<p>잡음만 나온다. 녹음 파일이 남아 있다.</p><div class="row"><button id="pl" class="main">들어 보기</button><a class="btn" href="recording.wav" download="recording.wav">recording.wav 내려받기</a></div>',{close:()=>a.pause()});$('#pl').onclick=()=>{a.currentTime=0;a.play().catch(()=>{})}},
-  cctv(){sfx.pick();const m=cv(29,29),c=cx(m);R(c,'#ffffff',0,0,29,29);QR.forEach((r,y)=>[...r].forEach((b,x)=>{if(b==='1')R(c,'#000000',x+4,y+4,1,1)}));modal('천장에서 내려다본 이 방','');$('#mb').append(fit(m))},
+  radio(){const a=new Audio('recording.wav');a.volume=set.vol/100*.5;modal('라디오','<p>치이이이익...</p><div class="row"><button id="pl" class="main">들어 보기</button><a class="btn" href="recording.wav" download="recording.wav">recording.wav 내려받기</a></div>',{close:()=>a.pause()});$('#pl').onclick=()=>{a.currentTime=0;a.play().catch(()=>{})}},
+  cctv(){sfx.pick();const m=cv(29,29),c=cx(m);R(c,'#ffffff',0,0,29,29);QR.forEach((r,y)=>[...r].forEach((b,x)=>{if(b==='1')R(c,'#000000',x+4,y+4,1,1)}));modal('모니터','');$('#mb').append(fit(m))},
   bulb(){const m=cv(76,56),c=cx(m);let on=null;modal('전등','',{close:()=>clearInterval(iv)});$('#mb').append(fit(m));const iv=setInterval(()=>{const l=lampOn();if(l===on)return;on=l;R(c,l?'#8b8b88':'#1c1c20',0,0,76,56);put(c,ART.bulb(l),18,2)},16)},
   graph(){
-    sfx.pick();const W=168,H=150,m=cv(W,H),c=cx(m);let p=[];modal('좌표평면','<div id="gw"></div><p class="mono">x - y + 1 = 0</p><p id="gm">점 두 개를 찍으면 선이 그려진다.</p><button id="gc">지우기</button>');
+    sfx.pick();const W=168,H=150,m=cv(W,H),c=cx(m);let p=[];modal('좌표평면','<div id="gw"></div><p class="mono">x - y + 1 = 0</p><button id="gc">지우기</button>');
     const im=fit(m,.56);im.style.cursor='crosshair';$('#gw').append(im);const sx=W/9.6,sy=H/11,ox=12,oy=H-12,P=(x,y)=>[ox+x*sx,oy-y*sy];
     const d=()=>{plot(c,W,H,24,24,'#141417',2);for(let i=1;i<=9;i++)tiny(c,i,...P(i,0).map((v,k)=>k?v+3:v-1),'#4c4c4c');for(let i=1;i<=9;i++)tiny(c,i,ox-7,P(0,i)[1]-2,'#4c4c4c');
-      if(p.length===2){const[[a,b],[e,f]]=p,X=e-a,Y=f-b;line(c,'#e0352b',...P(a-X*30,b-Y*30),...P(a+X*30,b+Y*30),2);
-        if(X&&X===Y&&b===a+1)[1,3,6,8].forEach(x=>{const q=P(x,x+1);oval(c,'#e0352b',q[0],q[1],4);oval(c,PAP,q[0],q[1],2);for(let y=q[1]+6;y<oy;y+=5)R(c,'#e0352b',q[0],y,1,2)})}
+      if(p.length===2){const[[a,b],[e,f]]=p,X=e-a,Y=f-b;line(c,'#e0352b',...P(a-X*30,b-Y*30),...P(a+X*30,b+Y*30),2);}
       p.forEach(q=>{const z=P(...q);oval(c,'#e0352b',z[0],z[1],3)})};d();
     im.onclick=e=>{const b=im.getBoundingClientRect(),x=Math.round(((e.clientX-b.left)/b.width*W-ox)/sx),y=Math.round((oy-(e.clientY-b.top)/b.height*H)/sy);if(x<0||y<0||x>9||y>10)return;if(p.length===2)p=[];if(!p.some(q=>q[0]===x&&q[1]===y))p.push([x,y]);sfx.key();d()};$('#gc').onclick=()=>{p=[];d()};
   },

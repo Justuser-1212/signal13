@@ -19,11 +19,8 @@ const ART={
    // 사슴
    oval(c,w,96,15,8,4);line(c,w,88,13,84,6,3);R(c,w,80,5,6,3);line(c,w,85,4,82,0);line(c,w,86,4,89,0);line(c,w,83,2,80,1);line(c,w,88,2,91,2);[89,92,99,102].forEach(x=>R(c,w,x,18,1,10));R(c,w,104,11,2,2);R(c,k,83,5,1,1)})),
  triangle:()=>draw(124,96,c=>{const a=[14,8],b=[14,76],d=[112,76];[[a,b],[b,d],[d,a]].forEach(([p,q])=>line(c,INK,...p,...q,2));R(c,INK,16,66,9,1);R(c,INK,25,66,1,10);const n=txt('1007',INK,1,1),d2=cx(n).getImageData(0,0,n.width,n.height).data,v=draw(n.height,n.width,q=>{for(let y=0;y<n.height;y++)for(let x=0;x<n.width;x++)if(d2[(y*n.width+x)*4+3])R(q,INK,y,n.width-1-x,1,1)});put(c,v,1,30);put(c,txt('1224',INK,1,1),48,83);put(c,txt('?',INK,2,1),70,18)}),
- grow:()=>sign([draw(46,16,c=>{oval(c,INK,2,8,1,1);oval(c,INK,11,8,2,2);oval(c,INK,23,8,4,4);oval(c,INK,38,8,7,7)})],{p:3}),
- feet:()=>sign([draw(28,16,c=>{[[7,5],[20,8]].forEach(([x,y])=>{R(c,INK,x-2,y-4,5,8);R(c,INK,x-3,y-3,7,5);R(c,INK,x-2,y+5,5,3)});})],{p:3}),
- table:()=>sign([draw(53,20,c=>{const g=['1................1','11..........111111','11..........111111','111111111111111111','111111111111111111','111111111111111111','111111111111111111'];g.forEach((r,y)=>[...r].forEach((k,x)=>{if(k==='1')R(c,'#6d6d70',x*3,y*3,2,2)}))})],{p:3}),
  key:()=>sign([draw(52,14,c=>{ring(c,INK,6,7,5,2);R(c,INK,12,6,16,3);R(c,INK,22,9,2,4);R(c,INK,26,9,2,3);R(c,INK,33,5,7,2);R(c,INK,33,9,7,2);put(c,txt('?',INK,1,1),45,3)})]),
- shapes:()=>draw(124,112,c=>{const P=(n,x,y,r,o=0)=>{let l;for(let i=0;i<=n;i++){const a=o-Math.PI/2+i*2*Math.PI/n,p=[x+Math.cos(a)*r,y+Math.sin(a)*r];if(l)line(c,INK,...l,...p,2);if(i<n)R(c,INK,p[0]-1,p[1]-1,4,4);l=p}};P(6,30,28,23);P(12,88,34,31);P(3,30,86,14);P(5,88,90,18)}),
+ shapes:()=>draw(124,112,c=>{const P=(n,x,y,r,o=0)=>{let l;for(let i=0;i<=n;i++){const a=o-Math.PI/2+i*2*Math.PI/n,p=[x+Math.cos(a)*r,y+Math.sin(a)*r];if(l)line(c,INK,...l,...p,2);if(i<n)R(c,INK,p[0]-1,p[1]-1,4,4);l=p}};P(6,28,28,22);P(12,90,34,30);P(3,34,88,22);P(5,94,90,20)}),
  bulb:on=>draw(40,46,c=>{R(c,INK,19,0,2,12);R(c,'#5b5b5f',15,11,10,7);oval(c,INK,20,28,12,12);oval(c,on?'#ffffff':'#6d6d70',20,28,10,10);if(on)for(let i=0;i<8;i++){const a=i*Math.PI/4;line(c,PAP,20+Math.cos(a)*14,28+Math.sin(a)*14,20+Math.cos(a)*17,28+Math.sin(a)*17)}else{line(c,'#a9a9a5',17,25,20,30);line(c,'#a9a9a5',20,30,23,25)}}),
  symbols:()=>draw(100,30,c=>{let x=2;[...'%#(!'].forEach((s,i)=>{const t=txt(s,'#141417',2,1);put(c,t,x,4+(i%2)*3);x+=t.width+8})}),
  elements:()=>{const P=[['금',c=>{poly(c,'#e9e9e3',[[6,8],[17,8],[21,16],[2,16]]);R(c,'#a9a9a5',2,16,20,5);R(c,INK,8,18,8,1)}],['은',c=>{ring(c,'#a9a9a5',11,14,7,2);poly(c,'#ffffff',[[7,2],[16,2],[18,5],[11,10],[5,5]]);line(c,INK,5,5,18,5);line(c,INK,7,2,11,9);line(c,INK,16,2,11,9)}],['철',c=>{R(c,'#5b5b5f',2,5,16,5);poly(c,'#5b5b5f',[[18,5],[23,7],[18,10]]);R(c,'#434347',8,10,7,6);R(c,'#5b5b5f',4,16,15,5)}],['산소',c=>{[[7,14,5],[16,9,4],[15,18,3],[6,4,2]].forEach(([x,y,r])=>{ring(c,INK,x,y,r);R(c,INK,x-1,y-2,1,1)})}]];
@@ -40,7 +37,6 @@ const ART={
  math:()=>board(rows(['lim(x→0) sin(5x)/x = ?','정육면체의 꼭짓점 = ?','x²-6x+9=0,  x = ?','f(x)=x²-2,  f(3) = ?'],PAP,4,'left')),
  url:()=>rows(['justuser-1212.github.io','/signal13/204815163'],'#141417',5,'left',1),
  graph:()=>rows([frame(draw(66,44,c=>{plot(c,66,44,7,7,'#141417')}),{p:1}),txt('x - y + 1 = 0','#141417',1,1)],INK,3),
- slash:()=>sign([draw(74,13,c=>{line(c,INK,1,11,6,0,2);for(let i=0;i<9;i++)R(c,INK,12+i*7,11,5,1)})]),
  bones:()=>rows([draw(116,50,c=>{const w=PAP;[0,1,2].forEach(i=>{R(c,INK,i*39,0,37,50);R(c,'#2b2b2f',i*39+1,1,35,48)});
    const skull=(x,y,k)=>{oval(c,w,x,y,3*k,3*k);R(c,w,x-2*k,y+2*k,4*k,2*k);R(c,'#2b2b2f',x-2*k,y,k,k);R(c,'#2b2b2f',x+k,y,k,k)};
    skull(18,6,1);R(c,w,18,11,1,14);[13,15,17,19].forEach((y,j)=>{R(c,w,14+(j>2),y,4-(j>2),1);R(c,w,19,y,4-(j>2),1)});line(c,w,13,12,9,20);line(c,w,9,20,8,28);line(c,w,23,12,27,20);line(c,w,27,20,28,28);R(c,w,14,25,9,2);line(c,w,15,27,14,36);line(c,w,14,36,14,45);line(c,w,21,27,22,36);line(c,w,22,36,22,45);R(c,w,12,45,3,1);R(c,w,22,45,3,1);
