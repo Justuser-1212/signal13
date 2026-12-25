@@ -2,10 +2,10 @@ const $=s=>document.querySelector(s);
 const SITE='justuser-1212.github.io/signal13/204815163';
 const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 let set=Object.assign({bright:60,vol:60},mem('s13.set')||{});
-let S={room:1,open:0},G0=null,playing=false,ready=false;
+let S={room:1,open:0,codes:{}},G0=null,playing=false,ready=false;
 const LAST=ROOMS.length-1;
 function brightness(){return set.bright}
-const save=()=>{mem('s13.save',{room:S.room,open:S.open});mem('s13.set',set)};
+const save=()=>{mem('s13.save',{room:S.room,open:S.open,codes:S.codes});mem('s13.set',set)};
 
 // ---------- 소리 ----------
 let AC,out;
@@ -58,19 +58,19 @@ let onKey=null,closer=null;
 function modal(t,html,o={}){close();keys.clear();$('#mt').textContent=t;$('#mb').innerHTML=html;$('#modal').hidden=false;onKey=o.key||null;closer=o.close||null;$('#mx').focus({preventScroll:true})}
 function close(){if($('#modal').hidden)return;$('#modal').hidden=true;onKey=null;const c=closer;closer=null;if(c)c();$('#mb').innerHTML='';document.activeElement&&document.activeElement.blur()}
 function fit(im,maxH=.62){const k=Math.max(1,Math.floor(Math.min((Math.min(innerWidth,900)-80)/im.width,innerHeight*maxH/im.height)));im.style.width=im.width*k+'px';im.style.height=im.height*k+'px';im.className='pic';return im}
-function look(t,im,dark){sfx.pick();const w=im.width+24,h=im.height+20,m=cv(w,h),c=cx(m);R(c,dark?(set.bright>=92?'#b5b5b2':'#050506'):'#8b8b88',0,0,w,h);put(c,im,12,10);modal(t,'');$('#mb').append(fit(m))}
+function look(t,im,dark){sfx.pick();const w=im.width+24,h=im.height+20,m=cv(w,h),c=cx(m);R(c,dark?(set.bright>=92?'#b5b5b2':'#050506'):'#8b8b88',0,0,w,h);put(c,im,12,10);modal(t,'');$('#mb').append(fit(m));if(dark&&set.bright<92)$('#mb').insertAdjacentHTML('beforeend','<p>너무 어두워서 보이지 않는다.</p>')}
 function showFloor(f){sfx.pick();const im=f.t?txt(f.t,'#141417',f.k,1):ART[f.art](),p=f.raw?0:12,m=cv(im.width+p*2,im.height+p*2),c=cx(m);R(c,'#cdcdc7',0,0,m.width,m.height);put(c,im,p,p);modal(f.n||'바닥','');$('#mb').append(fit(m))}
 function keypad(){
   sfx.pick();const n=S.room;let v='';
   modal(n+'번 문','<div id="out" role="status"></div><div class="pad">'+['1','2','3','4','5','6','7','8','9','지움','0','확인'].map(k=>`<button data-k="${k}"${k==='확인'?' class="main"':''}>${k}</button>`).join('')+'</div>',{key:e=>{const d=/^(Digit|Numpad)(\d)$/.exec(e.code);if(d)press(d[2]);else if(e.code==='Backspace')press('지움');else if(e.code==='Enter'||e.code==='NumpadEnter')press('확인');else return;e.preventDefault()}});
   const show=()=>{const o=$('#out');o.textContent=v||'번호 입력';o.className=v?'':'dim'};show();
-  function press(k){if(k==='지움'){v=v.slice(0,-1);sfx.key()}else if(k==='확인'){if(!v)return;if(check(n,v)){S.open=Math.max(S.open,n);save();sfx.ok();close();rebuild();return}sfx.bad();v='';show();$('#out').textContent='열리지 않는다';$('#out').className='bad';return}else if(v.length<24){v+=k;sfx.key()}show()}
+  function press(k){if(k==='지움'){v=v.slice(0,-1);sfx.key()}else if(k==='확인'){if(!v)return;if(check(n,v)){S.open=Math.max(S.open,n);S.codes[n]=v;save();sfx.ok();close();rebuild();return}sfx.bad();v='';show();$('#out').textContent='열리지 않는다';$('#out').className='bad';return}else if(v.length<24){v+=k;sfx.key()}show()}
   $('.pad').onclick=e=>{const b=e.target.closest('button');if(b){press(b.dataset.k);b.blur()}};
 }
 const ACT={
   note(){let back=0;const d=()=>{sfx.pick();$('.note').textContent=back?'4190':'탈출 해';$('.note').classList.toggle('back',!!back)};modal('쪽지','<div class="note"></div><button id="flip">뒤집기</button>');d();$('#flip').onclick=()=>{back^=1;d()}},
   radio(){const a=new Audio('recording.wav');a.volume=set.vol/100*.5;modal('라디오','<p>잡음만 나온다. 녹음 파일이 남아 있다.</p><div class="row"><button id="pl" class="main">들어 보기</button><a class="btn" href="recording.wav" download="recording.wav">recording.wav 내려받기</a></div>',{close:()=>a.pause()});$('#pl').onclick=()=>{a.currentTime=0;a.play().catch(()=>{})}},
-  cctv(){sfx.pick();const m=cv(29,29),c=cx(m);R(c,'#ffffff',0,0,29,29);QR.forEach((r,y)=>[...r].forEach((b,x)=>{if(b==='1')R(c,'#000000',x+4,y+4,1,1)}));modal('모니터: 이 방의 천장','');$('#mb').append(fit(m))},
+  cctv(){sfx.pick();const m=cv(29,29),c=cx(m);R(c,'#ffffff',0,0,29,29);QR.forEach((r,y)=>[...r].forEach((b,x)=>{if(b==='1')R(c,'#000000',x+4,y+4,1,1)}));modal('천장에서 내려다본 이 방','');$('#mb').append(fit(m))},
   bulb(){const m=cv(76,56),c=cx(m);let on=null;modal('전등','',{close:()=>clearInterval(iv)});$('#mb').append(fit(m));const iv=setInterval(()=>{const l=lampOn();if(l===on)return;on=l;R(c,l?'#8b8b88':'#1c1c20',0,0,76,56);put(c,ART.bulb(l),18,2)},16)},
   graph(){
     sfx.pick();const W=168,H=150,m=cv(W,H),c=cx(m);let p=[];modal('좌표평면','<div id="gw"></div><p class="mono">x - y + 1 = 0</p><p id="gm">점 두 개를 찍으면 선이 그려진다.</p><button id="gc">지우기</button>');
@@ -88,7 +88,7 @@ const ACT={
   }
 };
 function settings(){
-  modal('설정','<label>밝기 <output id="bo"></output><input id="br" type="range" min="0" max="100"></label><label>소리 <output id="vo"></output><input id="vr" type="range" min="0" max="100"></label><div class="row"><button id="tt">첫 화면으로</button></div>',{close:()=>{save();if(playing&&room.dark)rebuild()}});
+  modal('설정','<label>밝기 <output id="bo"></output><input id="br" type="range" min="0" max="100"></label><label>소리 <output id="vo"></output><input id="vr" type="range" min="0" max="100"></label>'+(playing&&S.open?'<details><summary>연 문의 번호</summary><p class="log">'+Array.from({length:S.open},(_,i)=>`<span>${i+1}번 <b>${S.codes[i+1]||'?'}</b></span>`).join('')+'</p></details>':'')+'<div class="row"><button id="tt">첫 화면으로</button></div>',{close:()=>{save();if(playing&&room.dark)rebuild()}});
   const u=()=>{$('#bo').textContent=set.bright;$('#vo').textContent=set.vol};$('#br').value=set.bright;$('#vr').value=set.vol;u();
   $('#br').oninput=e=>{set.bright=+e.target.value;u();if(playing&&room.dark)rebuild()};$('#vr').oninput=e=>{set.vol=+e.target.value;u();if(out)out.gain.value=set.vol/100};
   $('#tt').hidden=!playing;$('#tt').onclick=()=>{close();fade(toTitle)};
@@ -103,7 +103,7 @@ function backdrop(t){R(V,'#17171b',0,0,VW,VH);const X=VW/2,Y=VH*.56;for(let i=0;
 let splitA;
 function splitPanel(){ // 두 판이 정확히 겹쳐야만 숫자가 드러난다
   const CW=38,CH=17,C=3;if(!splitA){const t=txt(room.split,'#fff',1,1),m=cv(CW,CH);put(cx(m),t,(CW-t.width)/2,(CH-t.height)/2);const d=cx(m).getImageData(0,0,CW,CH).data,a=cv(CW*C,CH*C),b=cv(CW*C,CH*C);let s=1301;for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){s=(s*16807)%2147483647;const r=s%2,g=d[(y*CW+x)*4+3]>0?1:0;R(cx(a),r?'#fff':'#000',x*C,y*C,C,C);R(cx(b),r^g?'#fff':'#000',x*C,y*C,C,C)}splitA=[a,b]}
-  const w=CW*C,h=CH*C,gap=Math.round(Math.min(Math.max(0,(innerWidth-760)/2/K),VW/2-w/2-4)),o=cv(w+gap*2,h),c=cx(o);
+  const w=CW*C,h=CH*C,gap=Math.round(Math.min(Math.max(0,(innerWidth-1000)/2/K),VW/2-w/2-4)),o=cv(w+gap*2,h),c=cx(o);
   c.drawImage(splitA[0],0,0);R(c,'#000',Math.max(w,gap*2),0,w,h);c.globalCompositeOperation='difference';c.drawImage(splitA[1],gap*2,0);
   const x=Math.round(VW/2-o.width/2),y=Math.max(4,Math.round((VH-baked.H)/2-2));
   for(const q of[x,x+gap*2]){R(V,'#0b0b0d',q-3,y-3,w+6,h+6);R(V,'#8b8b86',q-2,y-2,w+4,h+4)}
@@ -150,7 +150,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)keys.delete(k)});addEventListener('blur',()=>keys.clear());
 $('#mx').onclick=close;$('#modal').onclick=e=>{if(e.target===$('#modal'))close()};$('#gear').onclick=()=>{audio();settings()};
 function toTitle(){playing=false;document.title='Signal: 13';$('#title').hidden=false;$('#cont').hidden=!mem('s13.save');$('#hud').hidden=true;size()}
-function play(s){audio();fade(()=>{playing=true;$('#title').hidden=true;$('#hud').hidden=false;S={room:1,open:0,...s};S.room=Math.max(1,Math.min(LAST,S.room));load(S.room);if(!s)setTimeout(()=>{$('#hint').classList.add('go')},300)})}
+function play(s){audio();fade(()=>{playing=true;$('#title').hidden=true;$('#hud').hidden=false;S={room:1,open:0,...s};S.codes=S.codes||{};S.room=Math.max(1,Math.min(LAST,S.room));load(S.room);if(!s)setTimeout(()=>{$('#hint').classList.add('go')},300)})}
 $('#start').onclick=()=>{const s=mem('s13.save');if(s&&s.open){modal('새로 시작','<p>지금까지 연 문이 모두 다시 잠긴다.</p><div class="row"><button class="main" id="y">새로 시작</button><button id="n">취소</button></div>');$('#y').onclick=()=>{close();play()};$('#n').onclick=close}else play()};
 $('#cont').onclick=()=>play(mem('s13.save'));$('#opt').onclick=()=>{audio();settings()};
 (async()=>{try{await Promise.all([document.fonts.load('12px G','가A'),document.fonts.load('700 12px G','가A')])}catch(e){}
