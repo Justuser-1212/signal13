@@ -30,3 +30,7 @@ summary{cursor:pointer;min-height:44px;line-height:44px}.log{display:grid;grid-t
 label{display:block;margin:12px 0}output{float:right}input[type=range]{width:100%;height:36px;accent-color:var(--ink)}
 .nono{display:grid;grid-template-columns:repeat(6,56px);justify-content:center}.nono i{font-style:normal;display:grid;place-items:center;height:56px}.nono button{padding:0;height:56px;background:#f7f7f2;color:#17171b;border:1px solid #6d6d70;font-size:20px}.nono button:active{transform:none}.nono button.on{background:#17171b;color:#f7f7f2}
 @media(prefers-reduced-motion:reduce){#fade{transition:none}}
+.shot{display:block;margin:auto;max-width:100%;max-height:58vh}.row.mid{justify-content:center}
+.term{background:#0b0b0d;border:2px solid var(--line);padding:16px;width:min(620px,82vw);min-height:260px}.term form{display:flex;gap:10px;align-items:center}.term input{flex:1;min-width:0;height:40px;font:inherit;color:inherit;background:none;border:0;outline:0}.term pre{font:inherit;margin:0;max-height:44vh;overflow:auto;white-space:pre-wrap}
+.file{display:inline-grid;justify-items:center;gap:8px}.huge{font-size:48px;line-height:1.2;text-align:center}
+#print{display:none}@media print{html,body{background:#fff;overflow:visible}body>*{display:none!important}#print{display:block!important;color:#000;font:700 120px/1.2 G,monospace;text-align:center;padding-top:30vh}}

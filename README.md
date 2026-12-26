@@ -7,3 +7,5 @@
 조작: 방향키(WASD) 이동, F 상호작용, Esc 설정
 
 글꼴: Galmuri11 (SIL OFL, Galmuri-LICENSE.txt)
+
+레코드판에서 여는 음악: "Fig Leaf Times Two", Kevin MacLeod (incompetech.com), CC BY 4.0

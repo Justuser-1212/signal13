@@ -43,8 +43,8 @@ function floorTex(kind,th,N,M){
   if(kind==='big')for(let y=0;y<M;y+=2)for(let x=0;x<N;x+=2){if((x+y)%4)R(c,b,x*U,y*U,32,32);R(c,l,x*U,y*U,32,1);R(c,l,x*U,y*U,1,32)}
   return m;
 }
-function wallTex(th,len,left,style){
-  const m=cv(len*U,WALLH),c=cx(m),W=m.width,b=left?th.wl:th.wr;R(c,b,0,0,W,WALLH);
+function wallTex(th,len,left,style,paint){
+  const m=cv(len*U,WALLH),c=cx(m),W=m.width,b=paint||(left?th.wl:th.wr);R(c,b,0,0,W,WALLH);
   if(style==='stripe')for(let x=4;x<W;x+=12)R(c,left?th.pat:th.trim+'22',x,4,4,WALLH-10);
   if(style==='brick')for(let y=6,k=0;y<WALLH-8;y+=8,k++){R(c,th.trim+'33',0,y,W,1);for(let x=(k%2)*8;x<W;x+=16)R(c,th.trim+'33',x,y,1,8)}
   if(style==='panel'){R(c,th.trim+'30',0,48,W,20);R(c,th.trim+'66',0,47,W,1);for(let x=0;x<W;x+=12)R(c,th.trim+'44',x,48,1,18)}
@@ -104,6 +104,25 @@ const PROP={
  books:{w:.7,d:.7,f(c,X,Y){box(c,X,Y,.7,.6,4,G.d);box(c,X+1,Y,.65,.6,4,G.w,4);box(c,X-1,Y+1,.6,.55,3,G.g,8)}},
  book:{w:.8,d:.6,flat:1,f(c,X,Y){box(c,X,Y,.8,.6,2,G.d);box(c,X,Y+1,.4,.5,2,['#ffffff','#c9c9c3','#a3a39d'],1);const p=iso(.42,0);box(c,X+p[0],Y+p[1],.36,.5,2,['#f1f1ec','#c9c9c3','#a3a39d'],1);for(let i=0;i<4;i++){line(c,'#8b8b88',X-3+i*1,Y+2+i*1,X+1+i,Y+4+i)}}}
 };
+// 두 번째 묶음의 가구
+const onTable=(c,X,Y,f)=>{PROP.table.f(c,X,Y);f((x,y,z=16)=>{const p=iso(x,y,z);return[X+p[0],Y+p[1]]})};
+const sit=(c,X,Y,face,flip)=>{const b=heroFrame(face,0);c.save();c.translate(X,Y-28);if(flip)c.scale(-1,1);c.drawImage(b,0,0,24,25,-12,0,24,25);c.restore()};
+const cube=(k)=>({w:.9,d:.9,f(c,X,Y){const m={blue:['#6f9aff','#2f6bff','#1d49b8'],red:['#ff766b','#e0352b','#9c1f18'],cyan:['#6fe3e8','#20bfc6','#13858a'],yellow:['#ffe27a','#f2c81f','#b08f0d']}[k];box(c,X,Y,.9,.9,15,m)}});
+const man=(k)=>({w:.7,d:.7,f(c,X,Y){chess(c,k,X,Y+11)}});
+Object.assign(PROP,{
+ blue:cube('blue'),red:cube('red'),cyan:cube('cyan'),yellow:cube('yellow'),queen:man('queen'),pawn:man('pawn'),rook:man('rook'),knight:man('knight'),
+ phone:{w:1.6,d:1.1,f(c,X,Y){onTable(c,X,Y,q=>{const p=q(.4,.25,0);box(c,p[0],p[1],.8,.6,5,G.d,16);const a=q(.4,.55,24),b=q(1.2,.35,24);poly(c,'#28282c',[[a[0]-3,a[1]-3],[b[0]+1,b[1]-5],[b[0]+3,b[1]-1],[a[0]-1,a[1]+2]]);const k=q(.8,.6,21);for(let i=0;i<6;i++)R(c,PAP,k[0]-3+i%3*3+(i/3|0)*-2,k[1]-1+i%3+(i/3|0)*2,2,1)})}},
+ photo:{w:1.6,d:1.1,f(c,X,Y){onTable(c,X,Y,q=>{poly(c,'#f4f4ef',[q(.45,.2),q(1.2,.3),q(1.1,.9),q(.35,.8)]);poly(c,'#5b5b5f',[q(.53,.29),q(1.12,.36),q(1.05,.74),q(.46,.67)])})}},
+ turntable:{w:1.6,d:1.1,f(c,X,Y){onTable(c,X,Y,q=>{const p=iso(.2,.1);box(c,X+p[0],Y+p[1],1.2,.95,5,G.g,16);const o=q(.72,.58,21);oval(c,'#0b0b0d',o[0],o[1],12,6);oval(c,'#434347',o[0],o[1],8,4);oval(c,'#0b0b0d',o[0],o[1],7,3);oval(c,PAP,o[0],o[1],3,1);const a=q(1.25,.25,22),b=q(.95,.6,22);line(c,'#f4f4ef',a[0],a[1],b[0],b[1])})}},
+ tape:{w:1.6,d:1.1,f(c,X,Y){onTable(c,X,Y,q=>{const p=iso(.2,.15);box(c,X+p[0],Y+p[1],1.2,.8,7,G.d,16);for(const[x,y]of[[.5,.55],[1.1,.55]]){const o=q(x,y,24);oval(c,PAP,o[0],o[1],6,3);oval(c,'#77777a',o[0],o[1],2,1)}})}},
+ keys:{w:1.6,d:1.1,f(c,X,Y){onTable(c,X,Y,q=>{const p=iso(.15,.25);box(c,X+p[0],Y+p[1],1.3,.6,3,G.d,16);for(let j=0;j<3;j++)for(let i=0;i<8;i++){const o=q(.25+i*.14,.34+j*.16,19),on=j===2&&(i===2||i===3);R(c,on?PAP:'#28282c',o[0]-1,o[1],2,1)}})}},
+ router:{w:1.6,d:1.1,f(c,X,Y){onTable(c,X,Y,q=>{const p=iso(.3,.25);box(c,X+p[0],Y+p[1],1,.55,5,G.k,16);const a=q(.4,.3,21),b=q(1.2,.3,21);line(c,'#28282c',...a,a[0],a[1]-14,2);line(c,'#28282c',...b,b[0],b[1]-14,2);const l=q(.5,.8,18);for(let i=0;i<4;i++)R(c,i===3?'#e0352b':'#77777a',l[0]+i*3,l[1]+(i*3>>1),2,1);const e=q(1.4,.7,17);line(c,'#141417',e[0]-3,e[1],e[0]+4,e[1]+2);line(c,'#141417',e[0]+4,e[1]+2,e[0]+5,e[1]+9)})}},
+ printer:{w:1.4,d:1.1,f(c,X,Y){box(c,X,Y,1.4,1.1,12,G.d);box(c,X,Y,1.4,1.1,10,G.g,12);const q=(x,y,z)=>{const p=iso(x,y,z);return[X+p[0],Y+p[1]]};poly(c,PAP,[q(.2,.15,34),q(1.2,.15,34),q(1.2,.3,22),q(.2,.3,22)]);poly(c,INK,[q(.15,1.1,18),q(1.2,1.1,18),q(1.2,1.1,15),q(.15,1.1,15)]);poly(c,PAP,[q(.25,1.1,16),q(1.1,1.1,16),q(1.05,1.4,10),q(.8,1.35,12),q(.6,1.5,8),q(.3,1.35,10)]);const l=q(1.2,.9,22);R(c,'#e0352b',l[0]-1,l[1]-1,3,1)}},
+ piano:{w:2.6,d:1.1,f(c,X,Y){box(c,X,Y,2.6,.6,30,G.k);const p=iso(0,.6);box(c,X+p[0],Y+p[1],2.6,.5,14,G.k);const q=(x,y,z)=>{const v=iso(x,y,z);return[X+v[0],Y+v[1]]};poly(c,PAP,[q(.1,.65,15),q(2.5,.65,15),q(2.5,1.05,15),q(.1,1.05,15)]);for(let i=1;i<14;i++){const a=q(.1+i*2.4/14,.66,15),b=q(.1+i*2.4/14,1.04,15);line(c,'#8b8b88',...a,...b)}for(let i=0;i<14;i++)if(![2,6].includes(i%7)){const a=q(.23+i*2.4/14,.66,15);line(c,INK,a[0],a[1],a[0]-3,a[1]+2,2)}}},
+ seatA:{w:.7,d:.7,f(c,X,Y){PROP.chair.f(c,X,Y);sit(c,X+1,Y,0,0)}},
+ seatB:{w:.7,d:.7,f(c,X,Y){box(c,X,Y,.7,.7,8,G.d);box(c,X,Y,.7,.7,2,G.g,8);const p=iso(.58,0);box(c,X+p[0],Y+p[1],.12,.7,13,G.g,10)}},
+ seatC:{w:.7,d:.7,f(c,X,Y){box(c,X,Y,.7,.7,8,G.d);box(c,X,Y,.7,.7,2,G.g,8);sit(c,X-1,Y,1,1);const p=iso(.58,0);box(c,X+p[0],Y+p[1],.12,.7,13,G.g,10)}}
+});
 function propCanvas(type){const P=PROP[type],m=cv(140,130),c=cx(m);P.f(c,70,80);return outline(m)}
 
 // ---------- 주인공 ----------
